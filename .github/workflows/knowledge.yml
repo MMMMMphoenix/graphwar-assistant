@@ -1,0 +1,38 @@
+name: knowledge-base
+
+# Enforces the maintenance contract in kb/CONTRACT.md.  The index is a build
+# artifact: CI rebuilds it from the checkout, then checks coverage, review
+# freshness, knowledge-entry format, index sync, retrieval quality and the
+# kb test-suite.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build index
+        run: python -m kb update
+
+      - name: Contract check (strict)
+        run: python -m kb check --strict
+
+      - name: kb self-tests
+        run: python -m kb selftest
+
+      - name: Retrieval regression
+        run: python -m kb eval

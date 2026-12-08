@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "index_path": ".kb/index.sqlite3",
+  "max_file_bytes": 2097152,
+  "sources": [
+    {
+      "id": "root-docs",
+      "kind": "doc",
+      "weight": 1.25,
+      "include": [
+        "README.md",
+        "HANDOVER.md",
+        "PROJECT_PLAN_V2.md",
+        "PROJECT_BLUEPRINT.md",
+        "OPEN_SOURCE_BOTS.md",
+        "AGENTS.md",
+        "THIRD_PARTY_NOTICES.txt",
+        "game/README.txt",
+        "botmain/README.txt",
+        "references/oss/README.txt",
+        "references/oss/MANIFEST.txt"
+      ]
+    },
+    {
+      "id": "module-docs",
+      "kind": "doc",
+      "weight": 1.25,
+      "include": [
+        "botmain/src/gwbot/*/README.txt"
+      ]
+    },
+    {
+      "id": "kb-docs",
+      "kind": "doc",
+      "weight": 1.3,
+      "include": [
+        "kb/README.md",
+        "kb/CONTRACT.md"
+      ]
+    },
+    {
+      "id": "knowledge",
+      "kind": "knowledge",
+      "weight": 1.5,
+      "include": [
+        "knowledge/*.md"
+      ]
+    },
+    {
+      "id": "src",
+      "kind": "code",
+      "weight": 1.0,
+      "include": [
+        "botmain/src/gwbot/**/*.py"
+      ],
+      "exclude": [
+        "botmain/src/gwbot/perception/vendor/**"
+      ]
+    },
+    {
+      "id": "scripts",
+      "kind": "code",
+      "weight": 1.0,
+      "include": [
+        "botmain/scripts/*.py",
+        "botmain/tools/*.py"
+      ]
+    },
+    {
+      "id": "tests",
+      "kind": "test",
+      "weight": 0.75,
+      "include": [
+        "botmain/tests/*.py",
+        "kb/tests/*.py"
+      ]
+    },
+    {
+      "id": "kb-code",
+      "kind": "code",
+      "weight": 0.9,
+      "include": [
+        "kb/*.py"
+      ]
+    },
+    {
+      "id": "configs",
+      "kind": "config",
+      "weight": 0.8,
+      "include": [
+        "botmain/pyproject.toml",
+        "botmain/requirements-perception.txt",
+        "game/run.sh",
+        "kb/playbooks.json",
+        ".github/workflows/knowledge.yml"
+      ]
+    }
+  ],
+  "exclude": [
+    ".git/**",
+    ".kb/**",
+    ".squad/**",
+    "**/__pycache__/**",
+    "**/*.pyc",
+    "botmain/data/**",
+    "botmain/debug/**",
+    "botmain/models/**",
+    "references/oss/*/*",
+    "game/*.jar",
+    "game/*.conf",
+    "game/*.log",
+    "game/*.png"
+  ],
+  "chunking": {
+    "md_max_chars": 1800,
+    "md_overlap_chars": 200,
+    "txt_max_chars": 1800,
+    "txt_overlap_chars": 200,
+    "code_max_chars": 1600
+  },
+  "search": {
+    "default_top_k": 8,
+    "max_per_file": 3,
+    "title_boost": 2.2,
+    "path_boost": 1.3,
+    "coverage_boost": 0.2,
+    "k1": 1.2,
+    "b": 0.75
+  },
+  "owners": {
+    "human_owner": "human_owner",
+    "roles": {
+      "architect": "架构与研究设计",
+      "backend_developer": "工程实现",
+      "qa_engineer": "测试与验收",
+      "code_reviewer": "代码审查",
+      "technical_writer": "文档同步与知识库维护"
+    }
+  },
+  "contract": {
+    "version": "1.1",
+    "required_globs": [
+      "README.md",
+      "HANDOVER.md",
+      "PROJECT_PLAN_V2.md",
+      "PROJECT_BLUEPRINT.md",
+      "OPEN_SOURCE_BOTS.md",
+      "AGENTS.md",
+      "THIRD_PARTY_NOTICES.txt",
+      "game/README.txt",
+      "botmain/README.txt",
+      "references/oss/README.txt",
+      "references/oss/MANIFEST.txt",
+      "botmain/src/gwbot/*/README.txt",
+      "kb/README.md",
+      "kb/CONTRACT.md",
+      "knowledge/*.md"
+    ],
+    "forbidden_tracked": [
+      "botmain/debug/**",
+      "botmain/models/**",
+      "botmain/data/**/*",
+      "game/graphwar.jar",
+      "game/*.conf",
+      "game/*.log",
+      "game/*.png",
+      "references/oss/**",
+      "**/*.log",
+      ".kb/**",
+      "**/__pycache__/**",
+      "**/*.pyc"
+    ],
+    "forbidden_allow": [
+      "botmain/data/*/.gitkeep",
+      "references/oss/README.txt",
+      "references/oss/MANIFEST.txt",
+      "references/oss/.gitignore"
+    ],
+    "knowledge_required_sections": [
+      "证据"
+    ],
+    "knowledge_forbidden_markers": [
+      "TODO",
+      "TBD",
+      "待补",
+      "占位",
+      "FIXME"
+    ],
+    "review_grace_days": 0,
+    "link_check": true
+  },
+  "eval": {
+    "queries_path": "kb/eval_queries.json",
+    "min_hit_at_1": 0.75,
+    "min_hit_at_3": 0.95
+  },
+  "agent": {
+    "brief_path": "knowledge/brief.md",
+    "map_path": "knowledge/code-map.md",
+    "playbooks_path": "kb/playbooks.json",
+    "core_docs": [
+      "README.md",
+      "HANDOVER.md",
+      "PROJECT_PLAN_V2.md",
+      "PROJECT_BLUEPRINT.md",
+      "OPEN_SOURCE_BOTS.md",
+      "botmain/README.txt",
+      "game/README.txt",
+      "botmain/src/gwbot/perception/README.txt",
+      "botmain/src/gwbot/sim/README.txt",
+      "botmain/src/gwbot/solver/README.txt",
+      "botmain/src/gwbot/learning/README.txt",
+      "botmain/src/gwbot/decision/README.txt"
+    ],
+    "budgets": {
+      "tiny": {"top_k": 3, "max_tokens": 600},
+      "compact": {"top_k": 5, "max_tokens": 1200},
+      "normal": {"top_k": 8, "max_tokens": 2400},
+      "deep": {"top_k": 12, "max_tokens": 4800}
+    }
+  }
+}

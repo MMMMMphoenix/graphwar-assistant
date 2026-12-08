@@ -26,7 +26,9 @@ SAMPLE = (
 
 @pytest.mark.skipif(not SAMPLE.exists(), reason="local graphwar-aim reference is absent")
 def test_real_sample_layout_and_labels() -> None:
-    state, _frame = analyze_image(str(SAMPLE), shooter_index=3, ally_indices=(1,))
+    # Indices are left-to-right: the shooter at px~305.2 is the second
+    # soldier from the left, and the ally at px~271.7 is the leftmost one.
+    state, _frame = analyze_image(str(SAMPLE), shooter_index=1, ally_indices=(0,))
 
     x0, y0, x1, y1 = state.plot_rect
     assert abs(x0 - 15) <= 1 and abs(y0 - 15) <= 1
@@ -37,8 +39,15 @@ def test_real_sample_layout_and_labels() -> None:
     assert 15 <= len(state.obstacles) <= 22
 
     assert state.shooter.team is Team.SELF
-    assert state.soldiers[1].team is Team.ALLY
+    assert state.soldiers[0].team is Team.ALLY
     assert {s.team for s in state.enemies} == {Team.ENEMY}
+
+    # The public contract: index i is the i-th soldier from the left.
+    xs = [soldier.px for soldier in state.soldiers]
+    assert xs == sorted(xs)
+    assert [soldier.index for soldier in state.soldiers] == list(
+        range(len(state.soldiers))
+    )
 
     # Known pixel centres from the screenshot, checked against the axes.
     shooter = state.shooter

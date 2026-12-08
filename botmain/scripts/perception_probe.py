@@ -46,9 +46,17 @@ def build_parser() -> argparse.ArgumentParser:
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--image", help="analyze a saved screenshot instead of the live window")
     source.add_argument("--window", default="Graphwar", help="window title substring (default: Graphwar)")
-    parser.add_argument("--shooter-index", type=int, default=None, help="index of the soldier that is firing")
-    parser.add_argument("--allies", default="", help="comma-separated ally indices, e.g. 1,2")
+    parser.add_argument("--shooter-index", type=int, default=None, help="index of the soldier that is firing (left-to-right, 0 is leftmost)")
+    parser.add_argument("--allies", default="", help="comma-separated ally indices in the same left-to-right numbering, e.g. 1,2")
     parser.add_argument("--shooter-xy", default="", help="fallback shooter position in world units, e.g. -12,3")
+    parser.add_argument(
+        "--centre-offset",
+        default="0,0",
+        help=(
+            "detected soldier centre offset in capture pixels, e.g. 0,-4.76; "
+            "use 0,-4.76 when there is no red-ring reference (measured bias)"
+        ),
+    )
     parser.add_argument("--save-debug", default="", help="directory for capture, overlay, and mask images")
     parser.add_argument("--json", dest="json_out", default="", help="write the detected state as JSON")
     return parser
@@ -59,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         allies = _parse_indices(args.allies)
         shooter_xy = _parse_xy(args.shooter_xy)
+        centre_offset = _parse_xy(args.centre_offset) or (0.0, 0.0)
         if args.image:
             frame = aim_capture.imread_unicode(args.image)
             if frame is None:
@@ -75,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
             ally_indices=allies,
             shooter_xy=shooter_xy,
             source=source,
+            centre_offset_px=centre_offset,
         )
     except Exception as exc:  # noqa: BLE001 - the probe is a diagnostic tool
         print(f"perception failed: {exc}", file=sys.stderr)

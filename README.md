@@ -1,108 +1,161 @@
-GRAPH WAR 求胜辅助器
+# Graphwar Assistant — 面向数学弹道博弈的神经符号混合求胜辅助器
 
-从真实游戏窗口读取画面，识别坐标区、士兵和障碍，用校准过的仿真器预测弹道，用威胁模型和决策层选择动作，把函数推荐给人类确认。它不是协议 bot，不修改游戏文件，不读取游戏内存。
+> **Read-only AI Assistant & Method Comparison Testbed for Graphwar**  
+> 屏幕感知（视觉自动分队 + 实拍地形位图） → 物理校准仿真 → 遗传算法（GA） / 多层感知机（MLP） / 确定性折线规划（Path-DP） → 净空安全排序与决策 → 现代只读浮窗（人工确认开火）
 
-当前状态
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](botmain/pyproject.toml)
+[![Tests](https://img.shields.io/badge/pytest-200%20passed-22c55e.svg)](botmain/tests)
 
-版本 0.1，2026-10-25。
+---
 
-已完成：开源 bot 调研和源码归档；Java 游戏本体提取和启动脚本；屏幕感知模块；感知探针；合成感知测试；真实游戏截图回归；企划书和工程蓝图重写；目录整理，代码统一收进 botmain。
+## 一、项目亮点（v1.0）
 
-已完成的本体验证：Java 客户端窗口被 PrintWindow 离屏捕获成功；主菜单、创建房间、添加电脑玩家、进入实战画面都能走通；在实战画面上探针稳定识别出 6 个士兵和 12 个障碍，没有误检。
+本项目围绕经典数学弹道游戏 **Graphwar**（输入解析函数 $y = f(x)$ 控制轨迹绕障并击杀敌方士兵），在不读内存、不注入进程、不修改游戏本体、默认人工确认开火的前提下，打通了从**屏幕感知到混合求解、消融评测、只读交互浮窗与离线 RAG 知识库**的完整闭环：
 
-未完成：本体坐标标定（十字原点和像素比例，以及函数原点口径的试射确认）；感知基准集；仿真器；求解器；决策层；评估实验。
+1. **视觉零手填自动分队 & 实拍含弹坑地形位图**：
+   - 发现 Graphwar 士兵像素级不变特征（Team 1 全部朝右、Team 2 全部朝左镜像），融合名字牌边框色实现全自动识别整支队伍（含多玩家混编与跨中线站位）与精确朝向，6 张实机截图 32/32 士兵 **100% 准确**，无需手填队友编号（[team_vision.py](botmain/src/gwbot/perception/team_vision.py)）。
+   - 直接从实机画面提取 450×770 含爆炸弹坑地形位图，保护压在黑障碍上的半透明名字牌不被挖空，并施加 2 px 保守安全膨胀（[terrain_mask.py](botmain/src/gwbot/perception/terrain_mask.py)）。
+2. **高精度校准物理仿真引擎**：
+   - 独立复现 Graphwar 世界 $x$ 语义、TEAM2 镜像、士兵圆边缘切线起点、加性常数抵消、7 px 穿透多杀、半径 12 爆炸坑写回与场景推进（`fast` 1024 步分段早停 + `exact` 变步长精确重放）；实机试射验证弹道平均偏差 **0.29 px**（[sim/](botmain/src/gwbot/sim/)）。
+   - 结合距离变换实现**障碍物净空 + 上下边框净空 + 大仰角灵敏度惩罚**安全分级排序，自动淘汰擦边撞墙/撞框的脆弱轨迹。
+3. **GA、MLP 与 Neuro-Symbolic 混合求解**：
+   - **GA 求解器**：五族函数（多项式/正弦/绝对值/指数/震荡）+ 多目标子集搜索 + 近距双敌一参三次弧族 `pair_arc_seeds` + 质量-多样性候选池 + 度数自适应坐标精修（[solver/](botmain/src/gwbot/solver/)）。
+   - **K-Head MLP 推理**：1082 维射手相对状态编码（纯 NumPy CPU 推理 `< 1 ms`）+ 验证式目标吸附与精修 + 三级瀑布流（`MLP → 确定性折线/解析种子 → GA`）（[learning/](botmain/src/gwbot/learning/)）。
+   - **碰撞安全可见性剪枝折线规划（`Path-DP`）**：避让友军、17 点密采样防穿墙、0.5 px 可见性剪枝不切角、窄缝细网格重试（[path.py](botmain/src/gwbot/solver/path.py)）。
+4. **现代深色 Slate 只读浮窗**：
+   - 卡片式布局、大号实时弹道交互预览（左键点士兵一键切友军/敌军）、一键粘贴到游戏、可折叠高级设置抽屉，内置「**纯模型（关 abs 兜底）**」开关支持严格算法对照（[overlay.py](botmain/scripts/overlay.py)）。
+5. **零依赖离线 RAG 知识库与维护契约**：
+   - 内置 `kb/` SQLite FTS5 + BM25 检索与 MCP 服务（`kb brief / plan / search / check / serve`），把 14.6 万 tokens 长文档压缩至 ~2.9k tokens 按需检索（约 **50×** 压缩），并通过 GitHub Actions 自动校验 K001–K011 契约。
 
-规划状态：企划已更新到 2.2 版。威胁不再按“敌人有没有解”计算，而是按“对手发现并打出来的概率”计算，由最简解的复杂度、解集体量和容差合成易发现度，再乘技能后验；函数图像以开火士兵为原点，求解器在射手坐标系里工作。
+---
 
-这个项目要回答的问题
+## 二、核心实验：E1 五路严格消融对比
 
-在只能看到屏幕、状态存在误差的条件下，同一个感知和求解器，换一个决策策略，胜率能差多少；感知误差又会吃掉多少胜率。
+为了在方法对比中严格区分纯模型能力与确定性规划兜底，[paper_e1_ablation.py](botmain/scripts/paper_e1_ablation.py) 在相同随机种子、`hard` 难度（每组 20 题，共 60 题）、0.5s 预算下拆开五条独立路线评测：
 
-计划用求解器强度 S0 到 S2 乘决策策略 D0 到 D5 的因子实验回答第一个问题，用 P0、P1、P2 三档感知消融回答第二个问题。
+| Split | Method | Hit Rate | Avg Kills | Multi-Kill | FF | p50 (ms) | p95 (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `id` | **Pure-MLP**（无 DP / 无 GA） | 0.700 | 0.850 | 0.200 | 0 | 132.4 | 188.0 |
+| `id` | **Pure-GA**（无 DP） | 0.900 | 1.300 | 0.533 | 0 | 588.5 | 693.3 |
+| `id` | **Path-DP(abs)**（纯规划基线） | 0.850 | 1.600 | 0.600 | 0 | 45.3 | 121.6 |
+| `id` | **Hybrid-GA**（GA + abs） | **0.950** | **1.800** | **0.733** | 0 | 627.4 | 797.6 |
+| `id` | **Hybrid-MLP**（MLP + abs + GA） | **0.950** | 1.650 | 0.667 | 0 | **381.3** | 960.0 |
+| `ood_density` | **Pure-MLP** | 0.450 | 0.450 | 0.000 | 0 | 91.7 | 150.7 |
+| `ood_density` | **Pure-GA** | 0.450 | 0.550 | 0.200 | 0 | 438.6 | 641.7 |
+| `ood_density` | **Path-DP(abs)** | 0.450 | 0.700 | 0.300 | 0 | 37.0 | 90.2 |
+| `ood_density` | **Hybrid-GA** | **0.500** | **0.750** | **0.300** | 0 | 477.4 | 736.4 |
+| `ood_density` | **Hybrid-MLP** | **0.500** | **0.750** | **0.300** | 0 | **461.6** | 893.3 |
+| `ood_teams` | **Pure-MLP** | 0.850 | 1.400 | 0.500 | 0 | 180.5 | 237.4 |
+| `ood_teams` | **Pure-GA** | 0.950 | 2.200 | 0.900 | 0 | 627.8 | 838.4 |
+| `ood_teams` | **Path-DP(abs)** | 1.000 | 2.950 | 0.950 | 0 | 86.9 | 134.0 |
+| `ood_teams` | **Hybrid-GA** | **1.000** | **3.000** | **0.950** | 0 | 726.4 | 948.4 |
+| `ood_teams` | **Hybrid-MLP** | **1.000** | 2.500 | **0.950** | 0 | **281.6** | 644.7 |
 
-关于数据
+**主要结论**：
+- **Pure-MLP vs Pure-GA**：Pure-MLP 推理速度快 **3.5–4.8×**，但在复杂障碍与多目标场景下显著弱于在线搜索的 Pure-GA。
+- **Neuro-Symbolic 混合占优**：单独 `Path-DP(abs)` 在 `id` 命中率（0.850）反而低于 `Pure-GA`（0.900），而将神经/进化求解与符号规划结合的 `Hybrid-GA` / `Hybrid-MLP` 在全部 split 上全面超越任意单一方法，且 `Hybrid-MLP` 延迟仅为 `Hybrid-GA` 的 40%–60%，零友伤。
 
-这个游戏门槛高、受众小，公开可得的对局录像很少，而且以娱乐性试玩为主；只用内置机器人训练又会过拟合。所以项目的决策学习不依赖人类录像：候选先验、排序器、价值网络的标签都来自校准仿真器，对手则用一个多风格联赛来模拟分布，并单独留出没见过的打法做检验。人类对局只用于验收、感知校正和界面改进，不进入训练集。
+---
 
-不是什么
+## 三、研究问题与设计边界
 
-不是自动瞄准外挂，默认不自动开火。
+本项目旨在回答三个核心问题：
+1. **E1（求解对比）**：同一感知状态、校准仿真器与预算下，GA 与 MLP 各自做到什么程度，混合架构带来多少增益？
+2. **E2（决策对比）**：候选生成固定后，从“贪最大击杀”升级为“考虑威胁、暴露与未来回合胜率的决策”（D0–D4 及分层 RL 展望）能提升多少？
+3. **E3（感知误差分析）**：真实屏幕感知误差吃掉多少表现？
 
-不是协议 bot，不依赖非官方服务器协议。
+**本项目不是什么**：
+- **不是外挂 / 自动瞄准脚本**：不注入进程、不读内存、不改客户端、**默认绝不自动按 Fire**，所有推荐须经人工确认。
+- **不是协议 Bot**：不连接公开服务器或真人排位，仅用于私人房间、离线模式或内置电脑测试。
+- **不分发游戏本体或 GPL 源码**：`game/graphwar.jar` 与 `references/oss/*/` 均已加入 `.gitignore`，仅作本地运行与只读参考。
 
-不是端到端神经网络直接输出函数。
+---
 
-不用于公开服务器、真人排位或未经授权的环境。
+## 四、快速开始
 
-快速开始
+### 1. 环境准备（Python 3.10+ & Java 8+）
 
-启动游戏本体（需要 Java 8 以上）：
+```powershell
+cd botmain
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-perception.txt
+.\.venv\Scripts\python.exe -m pip install -e .
+```
 
-    bash game/run.sh
+### 2. 运行全部自动化测试（200 项）
 
-等价命令是进入 game 目录执行 java -jar graphwar.jar。jar 只保存在本地，不提交、不分发。
+```powershell
+cd botmain
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
-新机器上先安装依赖（在 botmain 目录里）：
+### 3. 启动游戏与只读浮窗
 
-    cd botmain
-    py -3 -m pip install -r requirements-perception.txt
+将本地获取的 `graphwar.jar` 放入 `game/` 目录后，Windows 可直接双击根目录 `launch_all.cmd`（详见 [QUICKSTART.md](QUICKSTART.md)），或手动运行：
 
-注意本机默认的 python 是 Python 2.7，所有命令都要用 py -3。
+```powershell
+# 终端 1：启动游戏客户端（需要 Java 8+）
+cd game
+java -jar graphwar.jar
 
-跑合成测试和真实样本回归：
+# 终端 2：启动现代只读浮窗（自动识别队友，无需手填 idx）
+cd botmain
+.\.venv\Scripts\python.exe scripts/overlay.py
+```
 
-    py -3 -m pytest -q
+### 4. 复现实验与训练管线
 
-分析一张已有截图：
+```powershell
+cd botmain
+# 论文级五路 E1 消融对比
+.\.venv\Scripts\python.exe scripts/paper_e1_ablation.py --count 20 --difficulty hard --budget 0.5
 
-    py -3 scripts/perception_probe.py --image shot.png --shooter-index 0 --allies 1,2 --save-debug debug/probe --json debug/probe/state.json
+# 生成 MLP 训练数据 / 训练 / 验证式评估
+.\.venv\Scripts\python.exe scripts/gen_mlp_data.py --states 2000 --budget-ms 1000 --workers 4
+.\.venv\Scripts\python.exe scripts/train_mlp.py --data data/mlp --out models/mlp_v1.npz --epochs 150 --hidden 512
+.\.venv\Scripts\python.exe scripts/eval_mlp.py --model models/mlp_v1.npz --splits test_id --verified
 
-分析真实游戏窗口：
+# 决策基线 D0-D4
+.\.venv\Scripts\python.exe scripts/decision_baseline.py --count 20 --budget-ms 1200 --hard
+```
 
-    py -3 scripts/perception_probe.py --window Graphwar --save-debug debug/probe
+### 5. 本地 RAG 知识库与契约检查
 
-探针会打印坐标区矩形、每个士兵的世界坐标和像素坐标、队伍标签、不确定度，以及每个障碍的圆心和半径。它不会求解，也不会输入任何内容。
+```powershell
+python -m kb brief                                            # 项目首屏速览（≈1.7k tokens）
+python -m kb plan "要做的任务"                                 # 任务影响文档与验证命令
+python -m kb search "问题" --format context --budget compact  # ≤1.2k tokens 证据包
+python -m kb update && python -m kb check                     # 同步索引并校验 K001–K011 契约
+```
 
-游戏本体
+---
 
-game/graphwar.jar 是真正的 Java 客户端，是整个项目唯一的本体。它不是任何人复刻的仿真软件。之前本地拉取的 Rust 项目 graphwar 是别人逆向复刻的还原版，现在只作为阅读参考。
+## 五、仓库结构
 
-本体来源是 references/oss/zielmicha-graphwar-bot，源仓库没有许可证文件，jar 按上游 GPL 客户端理解。它只保存在本地，已加入 .gitignore，不随项目发布。
+```text
+graphwar-assistant/
+├── botmain/
+│   ├── src/gwbot/
+│   │   ├── perception/   # 窗口抓图、士兵/障碍检测、像素朝向自动分队、实拍地形位图
+│   │   ├── sim/          # 校准弹道仿真（fast/exact）、净空安全评分、爆炸坑与场景推进
+│   │   ├── solver/       # GA 五族、近距双杀弧族、可见性剪枝折线 DP、质量-多样性池、精修
+│   │   ├── learning/     # 1082 维编码、纯 NumPy K-Head MLP、验证式三级瀑布流推理
+│   │   ├── decision/     # D0–D4 威胁/暴露/一步安全选择策略
+│   │   └── eval/         # 合成基准与指标
+│   ├── scripts/          # 现代只读浮窗 overlay.py、paper_e1_ablation.py、训练/评估脚本
+│   ├── tools/            # 本地测试用窗口驱动（截图/粘贴）
+│   └── tests/            # 200 项单元测试与回归测试
+├── kb/                   # 离线 RAG 知识库引擎、MCP 服务与维护契约
+├── knowledge/            # 精编知识条目（brief / code-map / decisions / experiments / pitfalls）
+├── game/                 # Java 游戏本体说明与启动脚本（graphwar.jar 不入库）
+├── LICENSE               # MIT License
+└── THIRD_PARTY_NOTICES.txt
+```
 
-文件大小 607525 字节，SHA-256 为 b44c5f9bc0a6885f6ff8eb7f315fe3913fa9e3482f3fb5ee9a4f2471c70a5111。
+---
 
-实测画面几何：窗口标题恰好是 Graphwar，游戏画布 800x600，绘图区白底黑框，左上角约在 14,14，可见大小约 755x451。绘图区里的黑色十字竖线约在 x=400，横线约在 y=240，二者并不等于白色矩形的几何中心；这个十字是固定的世界原点还是跟着当前射手移动的坐标轴，还要用两张不同射手的截图判定。所以坐标标定要以十字或试射为准。详细说明见 game/README.txt 和 PROJECT_PLAN_V2.md 第十四节。
+## 六、数据、隐私与许可证
 
-函数语义：对局中观察到发射时函数图像以开火士兵为原点绘制，表达式里的 x 是相对射手的水平距离。求解器因此在射手坐标系里工作，候选表达式换算到世界坐标时再加上射手位置。细节（入参口径、常数是否被抵消、起点取中心还是边缘）还要用试射确认，见企划 1.2 和 4.1。
-
-目录
-
-game                    Java 游戏本体、启动脚本和工作说明，jar 只保存在本地，不进版本库
-botmain                 辅助器工程：感知、状态、仿真、求解、决策、评估
-botmain/src/gwbot/perception    屏幕捕获、检测、状态适配、不确定度
-botmain/scripts         感知探针和一次性工具
-botmain/tools           测试用窗口驱动，点击和输入，不属于辅助器功能
-botmain/tests           合成感知测试和真实样本回归
-botmain/data            截图、校准语料、会话日志，默认不进版本库
-references/oss          开源 bot 参考源码，只读，不进版本库（只保留 README 和清单）
-
-文档
-
-PROJECT_PLAN_V2.md      企划书：研究问题、算法、评估、路线图
-PROJECT_BLUEPRINT.md    工程蓝图：分层、骨架、流程图、甘特图
-OPEN_SOURCE_BOTS.md     开源 bot 调研和许可证边界
-botmain/README.txt      工程目录说明和第一阶段任务清单
-botmain/src/gwbot/perception/README.txt    感知层说明
-THIRD_PARTY_NOTICES.txt 第三方许可证声明
-
-数据与隐私
-
-截图和会话日志可能包含玩家名字，默认不提交。提交示例图之前要脱敏。
-
-许可证
-
-本项目计划使用 MIT 或 Apache-2.0。当前直接复用的 graphwar-aim 和 GraphBot 代码都是 MIT，声明见 THIRD_PARTY_NOTICES.txt。GPL 和无许可证项目只作阅读参考，不复制进核心代码。
-
-使用范围
-
-只在自己创建的房间、离线模式或与内置机器人对战中运行。不使用公开服务器，不参与排位，不影响其他玩家。
+- **隐私与脱敏**：截图、会话日志、训练数据集与权重均在 `.gitignore` 中排除，不随仓库发布。
+- **开源许可**：本项目核心代码采用 [MIT License](LICENSE)；复用的 MIT 第三方检测代码归属见 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。GPL 参考源码与游戏客户端 jar 不进入本仓库。

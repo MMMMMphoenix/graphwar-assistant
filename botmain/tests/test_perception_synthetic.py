@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import cv2
 import numpy as np
+import pytest
 
 from gwbot.perception.state import Team, build_state
 from gwbot.perception.vendor.graphwar_aim import geometry, vision
@@ -81,6 +82,52 @@ def test_unknown_third_soldier_becomes_enemy() -> None:
     assert len(scene.soldiers) == 3, scene.soldiers
     state = build_state(scene, shooter_index=0, ally_indices=(1,))
     assert [s.team for s in state.soldiers].count(Team.ENEMY) == 1
+
+
+def test_soldier_indices_are_left_to_right() -> None:
+    # cv2.findContours returns soldiers in scanning order, not visual order.
+    rect = geometry.PlotRect(*RECT)
+    scene = vision.Scene(
+        rect=rect,
+        obstacles=[],
+        soldiers=[
+            vision.Soldier(*geometry.pixel_to_world(650, 400, rect), 650.0, 400.0),
+            vision.Soldier(*geometry.pixel_to_world(215, 175, rect), 215.0, 175.0),
+            vision.Soldier(*geometry.pixel_to_world(500, 350, rect), 500.0, 350.0),
+        ],
+        frame_shape=(600, 900),
+    )
+
+    state = build_state(scene, shooter_index=0)
+    assert [soldier.px for soldier in state.soldiers] == [215.0, 500.0, 650.0]
+    assert [soldier.index for soldier in state.soldiers] == [0, 1, 2]
+    assert state.shooter.px == 215.0
+
+    # Manual indices use the same left-to-right numbering.
+    state = build_state(scene, shooter_index=2, ally_indices=(0,))
+    assert state.shooter.px == 650.0
+    assert state.soldiers[0].team is Team.ALLY
+    assert [soldier.team for soldier in state.soldiers] == [
+        Team.ALLY,
+        Team.ENEMY,
+        Team.SELF,
+    ]
+
+
+def test_centre_offset_shifts_pixels_and_world_coordinates() -> None:
+    scene = vision.analyze(make_frame())
+    base = build_state(scene, shooter_index=1)
+    shifted = build_state(
+        scene, shooter_index=1, centre_offset_px=(2.0, -4.0)
+    )
+    sx, sy = geometry.world_scale_per_pixel(scene.rect)  # detected rect
+    scale = (sx + sy) / 2.0  # world units per pixel
+    for before, after in zip(base.soldiers, shifted.soldiers):
+        assert after.px == pytest.approx(before.px + 2.0)
+        assert after.py == pytest.approx(before.py - 4.0)
+        assert after.x == pytest.approx(before.x + 2.0 * scale)
+        assert after.y == pytest.approx(before.y + 4.0 * scale)
+        assert after.index == before.index
 
 
 def test_world_pixel_roundtrip() -> None:

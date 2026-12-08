@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "description": "Agent task playbooks used by `py -3 -m kb plan`. Keywords are matched against the task text; checklist/docs/verify are printed as a compact plan.",
+  "playbooks": [
+    {
+      "id": "generic",
+      "title": "通用开发流程",
+      "keywords": [],
+      "checklist": [
+        "先用 kb brief / kb map 定位，再 kb search --budget compact 查证据；不要整读 HANDOVER/企划书",
+        "改代码同时更新对应模块 README；行为/命令/数字变化时同步 README 与 HANDOVER 对应节",
+        "跑相关 pytest，最后 kb update && kb check && kb review --id <受影响条目>"
+      ],
+      "docs": ["README.md", "HANDOVER.md", "kb/CONTRACT.md"],
+      "verify": ["cd botmain && py -3 -m pytest -q", "py -3 -m kb check"]
+    },
+    {
+      "id": "commands",
+      "title": "改命令 / 脚本 / 参数",
+      "keywords": ["命令", "脚本", "参数", "cli", "启动", "usage", "入口脚本", "argparse", "flag"],
+      "checklist": [
+        "同步 `README.md` 快速开始与 `HANDOVER.md` 第四节的命令示例",
+        "同步对应模块 README；脚本有默认值变化时写清影响",
+        "实际跑一遍新命令确认可用，不要只改文档"
+      ],
+      "docs": ["README.md", "HANDOVER.md", "botmain/README.txt"],
+      "verify": ["实际执行改动后的命令", "cd botmain && py -3 -m pytest -q"]
+    },
+    {
+      "id": "perception",
+      "title": "改感知 / 检测 / 坐标标定",
+      "keywords": ["感知", "检测", "坐标区", "十字", "士兵", "障碍检测", "中心偏差", "红圈", "名字牌", "perception", "detector"],
+      "checklist": [
+        "先确认刀口：坐标区矩形、士兵中心、障碍半径、名字牌分组，别把检测框准当成世界坐标可用",
+        "改完后跑感知单测和感知基准工具；没有 verified 标注的模板不能计入召回/误检",
+        "用真实帧调试图肉眼核对叠加框；截图含玩家名时不要提交"
+      ],
+      "docs": ["botmain/src/gwbot/perception/README.txt", "HANDOVER.md", "knowledge/known-pitfalls.md"],
+      "verify": ["cd botmain && py -3 -m pytest tests/test_perception_*.py -q", "py -3 scripts/perception_stability.py --frames <有红圈的帧>", "py -3 scripts/perception_benchmark.py synthetic --count 3"]
+    },
+    {
+      "id": "sim",
+      "title": "改仿真 / 弹道 / 地形规则",
+      "keywords": ["仿真", "弹道", "命中", "地形", "爆炸", "坑", "crater", "advance", "terrain", "simulate", "trajectory"],
+      "checklist": [
+        "物理规则是校准过的：世界 x、边缘起点、7 像素命中、爆炸无溅射；改前先读 sim README 的已确认事实",
+        "地形用位图规则（非纯白即实体），爆炸后 terrain_mask 需要写回；不要沿用旧障碍圆",
+        "改规则必须过仿真单测，并尽量安排真实试射复核（>100 次的目标还远未完成）"
+      ],
+      "docs": ["botmain/src/gwbot/sim/README.txt", "HANDOVER.md", "knowledge/verified-facts.md"],
+      "verify": ["cd botmain && py -3 -m pytest tests/test_sim_trajectory.py tests/test_engine.py -q", "py -3 scripts/eval_ga.py --split all --count 5 --budget-ms 1000"]
+    },
+    {
+      "id": "solver",
+      "title": "改求解器 / GA / 候选生成",
+      "keywords": ["求解器", "求解", "ga", "遗传算法", "候选", "函数族", "种子", "精修", "折线", "path", "ripple", "solve_shots", "expression", "候选池"],
+      "checklist": [
+        "先明确入口是 `solve_shots(ctx, SolveConfig(...))`，输出表达式必须已是世界坐标，内部参数化不能泄露给玩家",
+        "候选合法性与 exact 复核不可绕过；新增族/参数要过 legality 与硬约束",
+        "改默认预算/参数会影响 E1、浮窗和 MLP 标签生成，分别验证"
+      ],
+      "docs": ["botmain/src/gwbot/solver/README.txt", "HANDOVER.md", "knowledge/experiments.md"],
+      "verify": ["cd botmain && py -3 -m pytest tests/test_solver_*.py tests/test_terrain_shot.py -q", "py -3 scripts/eval_ga.py --split all --count 5 --budget-ms 1000", "py -3 scripts/e1_compare.py --splits id --count 3 --budgets 500 --hard"]
+    },
+    {
+      "id": "mlp",
+      "title": "改 MLP / 数据 / 训练 / 推理",
+      "keywords": ["mlp", "模型", "训练", "推理", "数据", "标签", "dagger", "编码", "verified", "验证式", "曲线损失", "dataset"],
+      "checklist": [
+        "训练/评估/推理必须使用同一张模型卡（编码版本、家族顺序、归一化常数）",
+        "给 MLP 造标签必须传 LEGACY_FAMILIES，或过滤 PATH 候选，否则 tensors 报 unknown family",
+        "区分两种评估口径：置信度排序 vs `--verified` 验证式推理，不能混用；合成 100% 是上限"
+      ],
+      "docs": ["botmain/src/gwbot/learning/README.txt", "HANDOVER.md", "knowledge/experiments.md"],
+      "verify": ["cd botmain && py -3 -m pytest tests/test_learning_*.py -q", "py -3 scripts/eval_mlp.py --model models/mlp_v1.npz --splits test_id --verified"]
+    },
+    {
+      "id": "decision",
+      "title": "改决策 / 威胁模型 / 选择基线",
+      "keywords": ["决策", "威胁", "暴露", "一步安全", "d0", "d1", "d2", "d3", "d4", "候选池", "闸门", "decision", "threat"],
+      "checklist": [
+        "决策层的指标是选择指标（threat_ratio 等），不是对局胜率结论",
+        "闸门：D3−D1 只有 +0.025，低于 +0.030 前不进入深度决策、不启动 MCTS/RL",
+        "对手联赛和回合推进尚未实现；没有它们就不要声称胜率提升"
+      ],
+      "docs": ["botmain/src/gwbot/decision/README.txt", "HANDOVER.md", "knowledge/decisions.md"],
+      "verify": ["cd botmain && py -3 -m pytest tests/test_decision_policies.py -q", "py -3 scripts/decision_baseline.py --count 5 --budget-ms 600 --top-k 4 --hard --response-budget-ms 120"]
+    },
+    {
+      "id": "overlay",
+      "title": "改浮窗 / UI / 输入链路",
+      "keywords": ["浮窗", "overlay", "ui", "点击", "复制", "粘贴", "dpi", "tk", "面板", "按钮", "paste"],
+      "checklist": [
+        "浮窗是只读推荐、默认不按 Fire；复制/粘贴前必须复核红圈仍在同一射手",
+        "DPI 与坐标换算已踩过坑：先 SetProcessDpiAwareness(2)，输入用真实光标 + clipboard paste",
+        "改了轮询/布局后在 150% 缩放下实机看一遍，并跑浮窗单测"
+      ],
+      "docs": ["README.md", "HANDOVER.md", "knowledge/known-pitfalls.md"],
+      "verify": ["cd botmain && py -3 -m pytest tests/test_overlay_ui.py -q", "py -3 scripts/overlay.py --team 1,2,3,4,6,7"]
+    },
+    {
+      "id": "experiments",
+      "title": "跑实验 / 更新实验数字",
+      "keywords": ["实验", "e1", "e2", "e3", "指标", "数字", "对比", "ablation", "消融", "结果", "报告"],
+      "checklist": [
+        "数字必须带口径（合成/实机/上限/负结果）和日期，禁止把合成 1.000 写成实机命中率",
+        "固定 seed/预算/数据目录；改预算或数据参数等于换数据集，不能混比",
+        "把结果同步到 `README.md` 当前数字、`HANDOVER.md` 对应快照和 `knowledge/experiments.md`"
+      ],
+      "docs": ["knowledge/experiments.md", "README.md", "HANDOVER.md"],
+      "verify": ["py -3 scripts/e1_compare.py --splits id --count 3 --budgets 500 --hard", "py -3 -m kb check && py -3 -m kb eval"]
+    },
+    {
+      "id": "data",
+      "title": "生成数据集 / 模型产物",
+      "keywords": ["数据集", "数据生成", "2 万", "20000", "状态", "manifest", "模型产物", "npz"],
+      "checklist": [
+        "先冒烟再正式：小规模确认生成器、质量检查和训练链路都通",
+        "数据/模型/debug 输出不进版本库；记录命令、预算、seed 和机器负载",
+        "改 budget/top-k/chunk/seed 基址等于换数据集，必须换输出目录并更新数据说明"
+      ],
+      "docs": ["botmain/src/gwbot/learning/README.txt", "HANDOVER.md"],
+      "verify": ["py -3 scripts/gen_mlp_data.py --out data/mlp-smoke --states 6 --budget-ms 150 --workers 2", "py -3 scripts/check_mlp_data.py --data data/mlp-smoke"]
+    },
+    {
+      "id": "kb",
+      "title": "改知识库 / 文档 / 维护契约",
+      "keywords": ["知识库", "kb", "契约", "文档", "readme", "handover", "复核", "manifest", "检索", "mcp", "agent"],
+      "checklist": [
+        "文档改动要和代码改动同批完成；canonical 文档逐文件登记，提交前 kb review",
+        "改 kb 引擎/配置时按 T6：同步 CONTRACT/README，必要时提升 SCHEMA/CHUNKER/TOKENIZER 版本",
+        "新增语料要同时改 config sources、required_globs、MANIFEST，并补 golden query"
+      ],
+      "docs": ["kb/CONTRACT.md", "kb/README.md", "knowledge/README.md"],
+      "verify": ["py -3 -m kb selftest", "py -3 -m kb update && py -3 -m kb check --strict && py -3 -m kb eval"]
+    },
+    {
+      "id": "release",
+      "title": "提交 / 发布 / 交接",
+      "keywords": ["提交", "发布", "git", "push", "license", "github", "交接", "release", "commit"],
+      "checklist": [
+        "提交前检查没有 jar、第三方源码、截图、日志、数据集、模型、debug 输出（K009）",
+        "LICENSE 尚未选择（MIT/Apache-2.0），需要项目所有者决定；github.com:443 曾被阻断",
+        "README/HANDOVER 的进度与数字确认不过期；干净环境复现要先跑通再宣称"
+      ],
+      "docs": ["HANDOVER.md", "README.md", "kb/CONTRACT.md"],
+      "verify": ["cd botmain && py -3 -m pytest -q", "py -3 -m kb update && py -3 -m kb check --strict && py -3 -m kb eval"]
+    }
+  ]
+}

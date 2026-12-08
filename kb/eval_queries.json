@@ -1,0 +1,227 @@
+{
+  "name": "graphwar-assistant retrieval regression",
+  "description": "Golden queries for the local RAG knowledge base. Each query lists acceptable answer paths; a hit anywhere in top-5 counts. Keep every expectation backed by the indexed corpus.",
+  "queries": [
+    {
+      "query": "世界 x 语义 表达式",
+      "expect": [
+        "HANDOVER.md",
+        "game/README.txt",
+        "README.md",
+        "knowledge/glossary.md",
+        "knowledge/decisions.md"
+      ]
+    },
+    {
+      "query": "TEAM2 镜像 朝向坐标",
+      "expect": [
+        "HANDOVER.md",
+        "botmain/src/gwbot/sim/README.txt",
+        "knowledge/glossary.md"
+      ]
+    },
+    {
+      "query": "给玩家的表达式为什么是 F(x - x_shooter)",
+      "expect": [
+        "botmain/src/gwbot/solver/README.txt",
+        "HANDOVER.md",
+        "knowledge/glossary.md",
+        "PROJECT_PLAN_V2.md",
+        "knowledge/decisions.md",
+        "knowledge/brief.md"
+      ]
+    },
+    {
+      "query": "怎么启动游戏本体 graphwar.jar",
+      "expect": [
+        "README.md",
+        "game/README.txt",
+        "knowledge/code-map.md"
+      ]
+    },
+    {
+      "query": "为什么命令必须用 py -3 而不是 python",
+      "expect": [
+        "HANDOVER.md",
+        "README.md",
+        "knowledge/known-pitfalls.md",
+        "knowledge/brief.md"
+      ]
+    },
+    {
+      "query": "DPI 1.5 逻辑坐标 物理屏幕坐标 换算",
+      "expect": [
+        "HANDOVER.md",
+        "README.md",
+        "knowledge/known-pitfalls.md",
+        "knowledge/verified-facts.md",
+        "knowledge/brief.md"
+      ]
+    },
+    {
+      "query": "中文输入法吞字母 公式怎么输入",
+      "expect": [
+        "HANDOVER.md",
+        "knowledge/known-pitfalls.md",
+        "README.md"
+      ]
+    },
+    {
+      "query": "solve_shots 入口 怎么调用",
+      "expect": [
+        "botmain/src/gwbot/solver/README.txt",
+        "botmain/src/gwbot/solver/solve.py",
+        "knowledge/glossary.md",
+        "knowledge/code-map.md"
+      ]
+    },
+    {
+      "query": "MLP 验证式推理 top-1 准确率",
+      "expect": [
+        "HANDOVER.md",
+        "knowledge/experiments.md",
+        "knowledge/glossary.md"
+      ]
+    },
+    {
+      "query": "决策闸门 D3 减 D1 差几个百分点",
+      "expect": [
+        "HANDOVER.md",
+        "knowledge/experiments.md",
+        "knowledge/known-pitfalls.md",
+        "knowledge/decisions.md"
+      ]
+    },
+    {
+      "query": "188 项测试通过",
+      "expect": [
+        "README.md",
+        "HANDOVER.md",
+        "knowledge/experiments.md",
+        "knowledge/brief.md"
+      ]
+    },
+    {
+      "query": "感知 射手中心 偏差 dy",
+      "expect": [
+        "HANDOVER.md",
+        "knowledge/glossary.md",
+        "knowledge/experiments.md",
+        "botmain/src/gwbot/perception/README.txt"
+      ]
+    },
+    {
+      "query": "地形改造候选 破地形",
+      "expect": [
+        "HANDOVER.md",
+        "botmain/src/gwbot/solver/terrain_shot.py",
+        "botmain/src/gwbot/solver/README.txt",
+        "knowledge/glossary.md",
+        "knowledge/verified-facts.md"
+      ]
+    },
+    {
+      "query": "合成基准 100% 命中率 是实机吗",
+      "expect": [
+        "README.md",
+        "HANDOVER.md",
+        "knowledge/known-pitfalls.md",
+        "knowledge/experiments.md"
+      ]
+    },
+    {
+      "query": "git push 被阻断 怎么同步远端",
+      "expect": [
+        "HANDOVER.md",
+        "knowledge/known-pitfalls.md"
+      ]
+    },
+    {
+      "query": "LICENSE 选 MIT 还是 Apache",
+      "expect": [
+        "README.md",
+        "HANDOVER.md",
+        "knowledge/known-pitfalls.md"
+      ]
+    },
+    {
+      "query": "名字牌颜色分组 同名士兵",
+      "expect": [
+        "botmain/scripts/overlay.py",
+        "botmain/src/gwbot/perception/name_tags.py",
+        "README.md",
+        "HANDOVER.md",
+        "botmain/src/gwbot/perception/README.txt"
+      ]
+    },
+    {
+      "query": "知识库怎么检索 kb search",
+      "expect": [
+        "kb/README.md",
+        "knowledge/agent-playbook.md"
+      ]
+    },
+    {
+      "query": "维护契约 改代码后必须更新哪些文档",
+      "expect": [
+        "kb/CONTRACT.md",
+        "knowledge/agent-playbook.md"
+      ]
+    },
+    {
+      "query": "感知模板 verified=false 能计入召回率吗",
+      "expect": [
+        "HANDOVER.md",
+        "knowledge/known-pitfalls.md"
+      ]
+    },
+    {
+      "query": "第34节 项目完成度 阻塞项",
+      "expect": [
+        "HANDOVER.md",
+        "knowledge/experiments.md"
+      ]
+    },
+    {
+      "query": "怎么跑测试 pytest",
+      "expect": [
+        "README.md",
+        "HANDOVER.md",
+        "botmain/README.txt",
+        "knowledge/agent-playbook.md"
+      ]
+    },
+    {
+      "query": "截图和玩家名字 能不能提交",
+      "expect": [
+        "README.md",
+        "HANDOVER.md",
+        "kb/CONTRACT.md"
+      ]
+    },
+    {
+      "query": "MCP 服务 怎么给 agent 配置",
+      "expect": [
+        "kb/README.md",
+        "knowledge/agent-playbook.md",
+        "knowledge/code-map.md"
+      ]
+    },
+    {
+      "query": "项目当前状态 完成度 阻塞项",
+      "expect": [
+        "knowledge/brief.md",
+        "README.md",
+        "HANDOVER.md"
+      ]
+    },
+    {
+      "query": "模块职责 入口 代码地图",
+      "expect": [
+        "knowledge/code-map.md",
+        "botmain/src/gwbot/solver/README.txt",
+        "README.md"
+      ]
+    }
+  ]
+}

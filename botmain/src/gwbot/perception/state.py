@@ -24,6 +24,15 @@ from .vendor.graphwar_aim import capture as aim_capture
 from .vendor.graphwar_aim import geometry, vision
 from .window_capture import HAS_WIN32, grab_game_client
 
+# Measured 2026-11-01 on six real battle frames, using the red turn ring as
+# the local reference: ring_centre - detected_centre = (-0.06, -4.76) px,
+# |bias| median 4.94 px (p95 4.97).  This matches the earlier fired-shot
+# calibration (+4.3 px in y).  It is a *default-off* knob because the ring
+# correction in recommend/overlay already removes the global offset; pass it
+# explicitly when a caller has no ring reference and wants raw detection
+# centres aligned with the game.
+MEASURED_CENTRE_BIAS_PX = (0.0, -4.76)
+
 
 class Team(str, Enum):
     SELF = "self"
@@ -130,45 +139,59 @@ def _label_soldiers(
     shooter_index: int | None,
     ally_indices: Iterable[int],
     shooter_xy: tuple[float, float] | None,
+    centre_offset_px: tuple[float, float] = (0.0, 0.0),
 ) -> tuple[list[SoldierObs], int]:
     if not scene.soldiers:
         raise ValueError("no soldiers detected")
+
+    # ``vision.detect_soldiers`` returns contours in OpenCV scanning order,
+    # which has no visual meaning and changes between frames.  Number soldiers
+    # left-to-right (screenshot x) here, once, so every consumer - the probe,
+    # recommend.py, the overlay panel, manual ``--allies`` input and the
+    # red-ring shooter check - agrees with what the player reads on screen.
+    ordered = sorted(
+        scene.soldiers, key=lambda soldier: (soldier.px, soldier.py)
+    )
 
     allies = set(ally_indices)
     if shooter_index is None:
         if shooter_xy is not None:
             shooter_index = min(
-                range(len(scene.soldiers)),
-                key=lambda i: (scene.soldiers[i].x - shooter_xy[0]) ** 2
-                + (scene.soldiers[i].y - shooter_xy[1]) ** 2,
+                range(len(ordered)),
+                key=lambda i: (ordered[i].x - shooter_xy[0]) ** 2
+                + (ordered[i].y - shooter_xy[1]) ** 2,
             )
         else:
             # Fall back to the left-most soldier. This is a guess, not a
             # decision; callers should pass an explicit index when possible.
-            shooter_index = min(range(len(scene.soldiers)), key=lambda i: scene.soldiers[i].x)
+            shooter_index = 0
 
-    if not 0 <= shooter_index < len(scene.soldiers):
+    if not 0 <= shooter_index < len(ordered):
         raise IndexError(f"shooter_index {shooter_index} out of range")
 
     if shooter_index in allies:
         allies.discard(shooter_index)
 
     sigma = max(0.02, 1.0 * _pixel_scale(scene.rect))
+    scale = _pixel_scale(scene.rect)
+    offset_x, offset_y = centre_offset_px
     soldiers: list[SoldierObs] = []
-    for i, s in enumerate(scene.soldiers):
+    for i, s in enumerate(ordered):
         if i == shooter_index:
             team = Team.SELF
         elif i in allies:
             team = Team.ALLY
         else:
             team = Team.ENEMY
+        px = float(s.px) + offset_x
+        py = float(s.py) + offset_y
         soldiers.append(
             SoldierObs(
                 index=i,
-                x=float(s.x),
-                y=float(s.y),
-                px=float(s.px),
-                py=float(s.py),
+                x=float(s.x) + offset_x * scale,
+                y=float(s.y) - offset_y * scale,
+                px=px,
+                py=py,
                 team=team,
                 uncertainty=sigma,
             )
@@ -183,9 +206,18 @@ def build_state(
     shooter_xy: tuple[float, float] | None = None,
     source: str = "screen",
     notes: Iterable[str] = (),
+    centre_offset_px: tuple[float, float] = (0.0, 0.0),
 ) -> PerceivedState:
-    """Convert a ``vision.Scene`` into a team-labelled ``PerceivedState``."""
-    soldiers, shooter_index = _label_soldiers(scene, shooter_index, ally_indices, shooter_xy)
+    """Convert a ``vision.Scene`` into a team-labelled ``PerceivedState``.
+
+    ``centre_offset_px`` shifts every detected soldier's pixel centre and the
+    matching world coordinates.  Use :data:`MEASURED_CENTRE_BIAS_PX` when no
+    red-ring reference is available; the default is zero so existing
+    calibration and tests keep their raw detector coordinates.
+    """
+    soldiers, shooter_index = _label_soldiers(
+        scene, shooter_index, ally_indices, shooter_xy, centre_offset_px
+    )
     sigma = max(0.02, 1.0 * _pixel_scale(scene.rect))
     obstacles = [
         ObstacleObs(x=float(o.x), y=float(o.y), r=float(o.r), uncertainty=sigma)
@@ -229,6 +261,7 @@ def capture_state(
     ally_indices: Iterable[int] = (),
     shooter_xy: tuple[float, float] | None = None,
     vp: vision.config.VisionParams | None = None,
+    centre_offset_px: tuple[float, float] = (0.0, 0.0),
 ) -> tuple[PerceivedState, np.ndarray]:
     """Capture the game, detect the scene, and return a labelled state."""
     frame, source = capture_frame(title_substring)
@@ -239,6 +272,7 @@ def capture_state(
         ally_indices=ally_indices,
         shooter_xy=shooter_xy,
         source=source,
+        centre_offset_px=centre_offset_px,
     )
     return state, frame
 
@@ -249,6 +283,7 @@ def analyze_image(
     ally_indices: Iterable[int] = (),
     shooter_xy: tuple[float, float] | None = None,
     vp: vision.config.VisionParams | None = None,
+    centre_offset_px: tuple[float, float] = (0.0, 0.0),
 ) -> tuple[PerceivedState, np.ndarray]:
     """Analyze a saved screenshot instead of a live window."""
     frame = aim_capture.imread_unicode(path)
@@ -261,5 +296,6 @@ def analyze_image(
         ally_indices=ally_indices,
         shooter_xy=shooter_xy,
         source=f"image:{path}",
+        centre_offset_px=centre_offset_px,
     )
     return state, frame

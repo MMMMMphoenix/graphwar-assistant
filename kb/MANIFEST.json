@@ -1,0 +1,679 @@
+{
+  "schema_version": 1,
+  "contract_version": "1.1",
+  "updated": "2026-12-09",
+  "entries": [
+    {
+      "id": "readme",
+      "path": "README.md",
+      "title": "项目总览",
+      "summary": "项目定位、当前状态与数字、运行命令、目录与许可证边界；命令或进度变化时必须同步",
+      "owner": "technical_writer",
+      "kind": "doc",
+      "status": "canonical",
+      "tags": [
+        "总览",
+        "运行",
+        "状态"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-09",
+      "reviewed_sha256": "9c79bfd662c8c766598647429e57c81601db88b8601b02f788c5ef21427ee8a4"
+    },
+    {
+      "id": "handover",
+      "path": "HANDOVER.md",
+      "title": "交接文档",
+      "summary": "交接文档：现状、运行方式、几何事实、设计决定、已知的坑、Git 状态与第 1–34 节历史快照",
+      "owner": "technical_writer",
+      "kind": "doc",
+      "status": "canonical",
+      "tags": [
+        "交接",
+        "状态",
+        "坑",
+        "历史快照"
+      ],
+      "review_interval_days": 30,
+      "reviewed": "2026-12-09",
+      "reviewed_sha256": "907594a40338427fd402ec79105f0dc50245216abcf5429794573c2682d286e2"
+    },
+    {
+      "id": "plan",
+      "path": "PROJECT_PLAN_V2.md",
+      "title": "企划书（2.3 版）",
+      "summary": "研究问题、威胁模型、GA/MLP/决策算法、数据与评估口径、12 周路线图与闸门",
+      "owner": "architect",
+      "kind": "doc",
+      "status": "canonical",
+      "tags": [
+        "研究",
+        "算法",
+        "路线图",
+        "闸门"
+      ],
+      "review_interval_days": 180,
+      "reviewed": "2026-12-09",
+      "reviewed_sha256": "d9dc24d678cffeb25da0d0b631a3e654d29dc0a94e82d90562362e9d4c21a088"
+    },
+    {
+      "id": "blueprint",
+      "path": "PROJECT_BLUEPRINT.md",
+      "title": "工程蓝图（2.3 版）",
+      "summary": "分层、模块职责、接口、流程图与十二周甘特图；接口变化时同步",
+      "owner": "architect",
+      "kind": "doc",
+      "status": "canonical",
+      "tags": [
+        "架构",
+        "接口",
+        "模块"
+      ],
+      "review_interval_days": 180,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "14c3f34e92b00906c4cb7327eac82d89154d14571e1ebf021749e0e298e130ac"
+    },
+    {
+      "id": "open-source",
+      "path": "OPEN_SOURCE_BOTS.md",
+      "title": "开源 bot 调研",
+      "summary": "11 个公开 bot 与内置机器人的调研，以及许可证边界结论（GPL/无许可证只读）",
+      "owner": "architect",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "调研",
+        "许可证",
+        "参考"
+      ],
+      "review_interval_days": 365,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "b9727d9029e16a79d69ec00f1e35b851f361138a3efe5b94f5195178ec764667"
+    },
+    {
+      "id": "agents",
+      "path": "AGENTS.md",
+      "title": "本地知识库与协作入口",
+      "summary": "本地 RAG 知识库使用要求与契约说明（先检索、改完再记）",
+      "owner": "technical_writer",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "agent",
+        "知识库"
+      ],
+      "review_interval_days": 180,
+      "reviewed": "2026-12-09",
+      "reviewed_sha256": "6964ac2c6ac199df9d8f70deac493ada48e4f069d90b594226d53ba097f99baa"
+    },
+    {
+      "id": "third-party",
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "title": "第三方许可证声明",
+      "summary": "MIT 第三方代码（graphwar-aim、GraphBot）的完整声明；不得删除",
+      "owner": "human_owner",
+      "kind": "legal",
+      "status": "reference",
+      "tags": [
+        "许可证",
+        "合规"
+      ],
+      "review_interval_days": 365,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "215feee364810603327347ce198262543f54a2340ace698d3bef19a070e3c61d"
+    },
+    {
+      "id": "game-readme",
+      "path": "game/README.txt",
+      "title": "游戏本体说明",
+      "summary": "Java 客户端来源、启动方式、画面几何假设与许可限制",
+      "owner": "backend_developer",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "游戏本体",
+        "几何"
+      ],
+      "review_interval_days": 180,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "3b491071af9f778da45a2d5c671f10c18638f300a9d2389a0fd7e890b401abff"
+    },
+    {
+      "id": "botmain-readme",
+      "path": "botmain/README.txt",
+      "title": "辅助器工程说明",
+      "summary": "botmain 目录结构、第一阶段任务清单与常用命令",
+      "owner": "backend_developer",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "工程",
+        "命令"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "b1a79f81c423ff5ca8928426fea2da3126facb06b8714a03855f0a53ea8b003a"
+    },
+    {
+      "id": "refs-readme",
+      "path": "references/oss/README.txt",
+      "title": "参考项目调研笔记",
+      "summary": "开源参考仓库的调研笔记与“只读、不复制”边界",
+      "owner": "architect",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "参考",
+        "许可证"
+      ],
+      "review_interval_days": 365,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "56e3310dac837630749b3a3ec4bef4d0282c65cf9b9f8aa141ffcd16734e84e0"
+    },
+    {
+      "id": "refs-manifest",
+      "path": "references/oss/MANIFEST.txt",
+      "title": "参考仓库清单",
+      "summary": "各参考仓库地址、提交号与许可证；第三方源码本地只读、不进版本库",
+      "owner": "architect",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "参考",
+        "许可证"
+      ],
+      "review_interval_days": 365,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "07f07ed548b3f311d47be871db7d37bc3dd16a8705b001d79fd34f6c9b22c087"
+    },
+    {
+      "id": "perception-readme",
+      "path": "botmain/src/gwbot/perception/README.txt",
+      "title": "感知层说明",
+      "summary": "屏幕捕获、检测、状态适配、中心偏差校正、基准工具与已知限制",
+      "owner": "backend_developer",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "感知",
+        "检测",
+        "中心偏差"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "768b9367874567c6e7e7161527952313d9b934123805d7511ddc0a38feca5ff4"
+    },
+    {
+      "id": "sim-readme",
+      "path": "botmain/src/gwbot/sim/README.txt",
+      "title": "校准仿真器说明",
+      "summary": "世界 x 语义、边缘起点、地形位图、爆炸坑、场景推进、fast/exact",
+      "owner": "backend_developer",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "仿真",
+        "弹道",
+        "地形"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "6a3c07470e5744dc51e455ec3bf88b63e74ce9749f7df86f8c35ff90b840ca30"
+    },
+    {
+      "id": "solver-readme",
+      "path": "botmain/src/gwbot/solver/README.txt",
+      "title": "求解器说明",
+      "summary": "GA 第二版、精修、折线候选、地形改造候选、入口 solve_shots 与已知的坑",
+      "owner": "backend_developer",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "求解器",
+        "GA",
+        "入口"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "7a9720fe0c5444e155d127e1d8aa73157d1b05d899c596b31693bb9cdc87e1c9"
+    },
+    {
+      "id": "learning-readme",
+      "path": "botmain/src/gwbot/learning/README.txt",
+      "title": "学习层说明",
+      "summary": "MLP 编码、数据生成、K 头模型、验证式推理、GA 兜底、曲线损失实验与负结果",
+      "owner": "backend_developer",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "MLP",
+        "数据",
+        "推理"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "618de7eb8d97e8b59afda4a1e370b7864f2898c3979eec66951fd40df6a6bb46"
+    },
+    {
+      "id": "decision-readme",
+      "path": "botmain/src/gwbot/decision/README.txt",
+      "title": "决策层说明",
+      "summary": "D0–D4 选择基线、威胁/暴露/一步安全、候选池与闸门口径",
+      "owner": "backend_developer",
+      "kind": "doc",
+      "status": "reference",
+      "tags": [
+        "决策",
+        "基线",
+        "闸门"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "116690117fec9e6dc83ca7acd1c92e9f7511eb4c65f066fe27dc39f5225e30a3"
+    },
+    {
+      "id": "kb-readme",
+      "path": "kb/README.md",
+      "title": "知识库引擎说明",
+      "summary": "kb 命令行用法、索引原理、MCP 配置、配置项、测试与故障排查",
+      "owner": "technical_writer",
+      "kind": "doc",
+      "status": "canonical",
+      "tags": [
+        "知识库",
+        "工具",
+        "MCP"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "cd626ba1bad4fcc9775af2a36f981a6f0c68c58233d90da494151f246115107b"
+    },
+    {
+      "id": "kb-contract",
+      "path": "kb/CONTRACT.md",
+      "title": "知识库维护契约",
+      "summary": "所有权、复核周期、触发矩阵、MANIFEST 规范、K001–K011、豁免、CI 与违规处理",
+      "owner": "technical_writer",
+      "kind": "doc",
+      "status": "canonical",
+      "tags": [
+        "契约",
+        "维护",
+        "规则"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "dd5b95668071f21e4422d908fef5cc640366617d46fa314e03a5a3262c3e2526"
+    },
+    {
+      "id": "knowledge-readme",
+      "path": "knowledge/README.md",
+      "title": "知识条目编写规范",
+      "summary": "知识条目的固定格式、内容边界、新增与复核流程",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "知识库",
+        "规范"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "79834a50362e52dc33b1877d2a1c0bfb862ba7d95078434db7a20789f32c4352"
+    },
+    {
+      "id": "glossary",
+      "path": "knowledge/glossary.md",
+      "title": "术语速查",
+      "summary": "项目术语表：本体、坐标、感知、仿真、GA/MLP、决策、实验口径与 regret",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "术语",
+        "概念"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "d764fe5ae13ca9e3b35958d5cd43cee4bfd7d1317bd01a688c14d0ba8f73878c"
+    },
+    {
+      "id": "pitfalls",
+      "path": "knowledge/known-pitfalls.md",
+      "title": "已知的坑与排错清单",
+      "summary": "环境、输入、感知、仿真、求解器、决策与数据口径的已知坑和复现条件",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "坑",
+        "排错",
+        "限制"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "91cc01bc737c66bd46cf767f07f6334480c82031aeb23c999e2c27d525bdb630"
+    },
+    {
+      "id": "verified-facts",
+      "path": "knowledge/verified-facts.md",
+      "title": "已确认事实台账",
+      "summary": "已确认/可复现事实与未验证待验收清单，每条带日期、口径与证据",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "事实",
+        "验收",
+        "数字"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "a8881cd1eb571de4dce1132e91b9fb6e1eaf7258da149b63a60c9bdbf91b1d6e"
+    },
+    {
+      "id": "decisions",
+      "path": "knowledge/decisions.md",
+      "title": "设计决定台账（ADR）",
+      "summary": "ADR-001–011：设计决定、理由、影响与证据；推翻旧决定时新增 ADR 并标注弃用",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "ADR",
+        "决定",
+        "边界"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "a524423c36c79d5108685548bdf496e6486a4f7bcf7d38d9a9816b83f7196544"
+    },
+    {
+      "id": "experiments",
+      "path": "knowledge/experiments.md",
+      "title": "实验结果台账",
+      "summary": "E1、MLP、决策基线、真实帧、DAgger、感知基准的结果、口径与待澄清差异",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "实验",
+        "E1",
+        "MLP",
+        "数字"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "d72a7be4f1b48b5a4e9efafc2b98081d6412ed7bfe8a7d0278148fd85eaa7da8"
+    },
+    {
+      "id": "playbook",
+      "path": "knowledge/agent-playbook.md",
+      "title": "agent 使用手册",
+      "summary": "先检索再回答、事实优先级、改完代码/文档的闭环、禁止事项与常用命令",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "agent",
+        "流程",
+        "知识库"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "bfca1bd94f9bd07f40eee23c55975fe86626a6e2315e6431de6c4931743695c1"
+    },
+    {
+      "id": "brief",
+      "path": "knowledge/brief.md",
+      "title": "项目速览（agent 首屏）",
+      "summary": "面向 agent 的一屏项目简报：定位、当前进度、数字口径、模块入口、top 坑、token 预算工作流；状态变化快，30 天复核",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "agent",
+        "首屏",
+        "状态",
+        "token"
+      ],
+      "review_interval_days": 30,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "00edbb4f0570369c1b617d2e0d88624d4a782b726cfd53e13b2f8c9dd28c8766"
+    },
+    {
+      "id": "code-map",
+      "path": "knowledge/code-map.md",
+      "title": "代码地图（模块与入口）",
+      "summary": "模块职责、关键文件/入口、对应测试和常用命令的压缩地图；目录结构变化时同步",
+      "owner": "technical_writer",
+      "kind": "knowledge",
+      "status": "canonical",
+      "tags": [
+        "agent",
+        "代码地图",
+        "入口"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "13e1e0e5ca6938e9546f26b9305b9daa00479882b36bac443a003bb9f6a07486"
+    },
+    {
+      "id": "playbooks",
+      "path": "kb/playbooks.json",
+      "title": "任务剧本（kb plan）",
+      "summary": "按任务类型给出必改文档、验证命令的剧本；触发矩阵或常用命令变化时同步",
+      "owner": "technical_writer",
+      "kind": "config",
+      "status": "reference",
+      "tags": [
+        "agent",
+        "任务",
+        "清单"
+      ],
+      "review_interval_days": 90,
+      "reviewed": "2026-12-08",
+      "reviewed_sha256": "b4e50985f7347637b8392b7390adb83314518d26837830a83257dc9ce07c5d57"
+    },
+    {
+      "id": "src-core",
+      "path_glob": "botmain/src/gwbot/*.py",
+      "title": "gwbot 包入口",
+      "summary": "gwbot 包的版本与导出；改动时同步模块 README",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "入口"
+      ]
+    },
+    {
+      "id": "src-perception",
+      "path_glob": "botmain/src/gwbot/perception/**",
+      "title": "感知层代码",
+      "summary": "屏幕捕获、检测、状态适配、名字牌颜色分组、基准度量；改行为时同步感知 README",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "感知"
+      ]
+    },
+    {
+      "id": "src-sim",
+      "path_glob": "botmain/src/gwbot/sim/**",
+      "title": "校准仿真器代码",
+      "summary": "弹道追踪、地形、爆炸坑、场景推进；物理规则改动必须过一致性与试射验证",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "仿真"
+      ]
+    },
+    {
+      "id": "src-solver",
+      "path_glob": "botmain/src/gwbot/solver/**",
+      "title": "求解器代码",
+      "summary": "GA、函数族、种子、候选池、精修、折线与地形候选；入口 solve_shots",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "求解器"
+      ]
+    },
+    {
+      "id": "src-eval",
+      "path_glob": "botmain/src/gwbot/eval/**",
+      "title": "评估基准代码",
+      "summary": "合成基准状态（id/ood_density/ood_teams）、hard 难度与指标",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "评估"
+      ]
+    },
+    {
+      "id": "src-learning",
+      "path_glob": "botmain/src/gwbot/learning/**",
+      "title": "学习层代码",
+      "summary": "MLP 编码、数据、模型、曲线、推理与兜底；负结果要写进 learning README",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "MLP"
+      ]
+    },
+    {
+      "id": "src-decision",
+      "path_glob": "botmain/src/gwbot/decision/**",
+      "title": "决策层代码",
+      "summary": "D0–D4 选择策略、暴露与一步安全风险；闸门未过前不改深度决策",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "决策"
+      ]
+    },
+    {
+      "id": "scripts",
+      "path_glob": "botmain/scripts/*.py",
+      "title": "入口脚本",
+      "summary": "感知探针、GA/MLP 数据与训练评估、E1、决策基线、浮窗与推荐脚本；命令变化同步 README",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "脚本",
+        "命令"
+      ]
+    },
+    {
+      "id": "tools",
+      "path_glob": "botmain/tools/*.py",
+      "title": "窗口驱动工具",
+      "summary": "测试用点击、剪贴板粘贴与截图工具；不属于辅助器功能",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "工具"
+      ]
+    },
+    {
+      "id": "botmain-tests",
+      "path_glob": "botmain/tests/*.py",
+      "title": "botmain 测试",
+      "summary": "感知、仿真、求解器、学习、决策、浮窗与真实样本回归测试；测试数口径以实际 pytest 为准",
+      "owner": "qa_engineer",
+      "kind": "test",
+      "status": "reference",
+      "tags": [
+        "测试",
+        "验收"
+      ]
+    },
+    {
+      "id": "kb-engine",
+      "path_glob": "kb/*.py",
+      "title": "知识库引擎",
+      "summary": "索引、分词、分块、检索、契约检查、MCP 与 CLI；行为变化时同步 kb/README 与契约",
+      "owner": "backend_developer",
+      "kind": "code",
+      "status": "reference",
+      "tags": [
+        "代码",
+        "知识库"
+      ]
+    },
+    {
+      "id": "kb-tests",
+      "path_glob": "kb/tests/*.py",
+      "title": "知识库引擎测试",
+      "summary": "kb 的单元与集成测试（分词、分块、索引、契约、CLI、MCP）；契约变更必须补测试",
+      "owner": "qa_engineer",
+      "kind": "test",
+      "status": "reference",
+      "tags": [
+        "测试",
+        "知识库"
+      ]
+    },
+    {
+      "id": "botmain-config",
+      "path_glob": [
+        "botmain/pyproject.toml",
+        "botmain/requirements-perception.txt"
+      ],
+      "title": "botmain 构建与依赖配置",
+      "summary": "包元数据、Python 版本约束与感知依赖；依赖变化时同步 README 的安装命令",
+      "owner": "backend_developer",
+      "kind": "config",
+      "status": "reference",
+      "tags": [
+        "配置",
+        "依赖"
+      ]
+    },
+    {
+      "id": "game-run",
+      "path_glob": "game/run.sh",
+      "title": "游戏启动脚本",
+      "summary": "进入 game 目录执行 java -jar graphwar.jar；jar 只保留本地、不提交",
+      "owner": "backend_developer",
+      "kind": "config",
+      "status": "reference",
+      "tags": [
+        "配置",
+        "启动"
+      ]
+    },
+    {
+      "id": "ci-kb",
+      "path_glob": ".github/workflows/knowledge.yml",
+      "title": "知识库 CI",
+      "summary": "push/PR 时执行 kb update、check --strict、selftest 与 eval；修改检查流程时同步契约第十二节",
+      "owner": "backend_developer",
+      "kind": "config",
+      "status": "reference",
+      "tags": [
+        "CI",
+        "契约"
+      ]
+    }
+  ],
+  "waivers": []
+}

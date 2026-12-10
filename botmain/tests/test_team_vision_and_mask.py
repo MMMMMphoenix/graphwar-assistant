@@ -105,6 +105,7 @@ def test_extract_terrain_mask_removes_axes_and_soldiers() -> None:
     reason="real benchmark frames not present",
 )
 def test_real_frames_auto_team_and_terrain_mask() -> None:
+    pytest.importorskip("tkinter")
     import overlay as ov
 
     # live_check2: 6 Team 1 soldiers (idx 0..5, 3 different players!) + 4 Team 2 (idx 6..9)
@@ -142,6 +143,7 @@ def test_real_frames_auto_team_and_terrain_mask() -> None:
 
 
 def test_overlay_ui_helpers_click_toggle_and_formula_point() -> None:
+    pytest.importorskip("tkinter")
     import overlay as ov
 
     assert ov.formula_click_point(None) == ov.FORMULA_CLICK
@@ -164,6 +166,7 @@ def test_overlay_ui_helpers_click_toggle_and_formula_point() -> None:
 
 
 def test_fire_ready_survives_long_black_formula_text() -> None:
+    pytest.importorskip("tkinter")
     import overlay as ov
 
     # Create a 591x784 client frame with white formula box and yellow Fire button

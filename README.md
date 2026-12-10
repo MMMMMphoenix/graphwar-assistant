@@ -3,9 +3,10 @@
 > **Read-only AI Assistant & Method Comparison Testbed for Graphwar**  
 > 屏幕感知（视觉自动分队 + 实拍地形位图） → 物理校准仿真 → 遗传算法（GA） / 多层感知机（MLP） / 确定性折线规划（Path-DP） → 净空安全排序与决策 → 现代只读浮窗（人工确认开火）
 
+[![Tests CI](https://github.com/MMMMMphoenix/graphwar-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/MMMMMphoenix/graphwar-assistant/actions/workflows/tests.yml)
+[![Knowledge CI](https://github.com/MMMMMphoenix/graphwar-assistant/actions/workflows/knowledge.yml/badge.svg)](https://github.com/MMMMMphoenix/graphwar-assistant/actions/workflows/knowledge.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](botmain/pyproject.toml)
-[![Tests](https://img.shields.io/badge/pytest-200%20passed-22c55e.svg)](botmain/tests)
 
 ---
 

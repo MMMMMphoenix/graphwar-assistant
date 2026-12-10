@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_version": "1.1",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "entries": [
     {
       "id": "readme",
@@ -17,8 +17,8 @@
         "状态"
       ],
       "review_interval_days": 90,
-      "reviewed": "2026-12-09",
-      "reviewed_sha256": "9c79bfd662c8c766598647429e57c81601db88b8601b02f788c5ef21427ee8a4"
+      "reviewed": "2026-12-10",
+      "reviewed_sha256": "03b921aa1560aa8a1ef82c9629127def416004c0e8d19d17a77a4e3f20aed231"
     },
     {
       "id": "handover",
@@ -672,6 +672,19 @@
       "tags": [
         "CI",
         "契约"
+      ]
+    },
+    {
+      "id": "ci-tests",
+      "path_glob": ".github/workflows/tests.yml",
+      "title": "代码测试 CI",
+      "summary": "push/PR 时在 Ubuntu 下安装 gwbot[dev] 并执行全量 pytest 回归",
+      "owner": "qa_engineer",
+      "kind": "config",
+      "status": "reference",
+      "tags": [
+        "CI",
+        "pytest"
       ]
     }
   ],

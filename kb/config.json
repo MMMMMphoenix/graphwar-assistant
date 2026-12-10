@@ -92,7 +92,8 @@
         "botmain/requirements-perception.txt",
         "game/run.sh",
         "kb/playbooks.json",
-        ".github/workflows/knowledge.yml"
+        ".github/workflows/knowledge.yml",
+        ".github/workflows/tests.yml"
       ]
     }
   ],
